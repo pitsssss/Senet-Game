@@ -10,9 +10,9 @@ public class GameState {
     public static final int EMPTY = 0;
     public static final int WHITE = 1;
     public static final int BLACK = 2;
-    public static final int OUT = 0;
+    public static final int OUT = -1;
 
-    public int[] board;      // size 31, use indices 1..30
+    public int[] board;      // size 30, use indices 0..29
     public int[] whitePos;   // size 7, value is cellId or OUT
     public int[] blackPos;   // size 7, value is cellId or OUT
     public int currentPlayer;
@@ -23,15 +23,47 @@ public class GameState {
      */
     public static GameState initialState(int player) {
         GameState initialState = new GameState();
-        initialState.board = new int[30];
-        initialState.whitePos = new int[7];
-        initialState.blackPos = new int[7];
-        if (player==1) {
-            initialState.currentPlayer = WHITE;
+
+    // board[0..29] => need size 30
+    initialState.board = new int[30];
+
+    // Each player has 7 pieces
+    initialState.whitePos = new int[7];
+    initialState.blackPos = new int[7];
+
+
+    // Fill positions with OUT to avoid accidental default values
+    Arrays.fill(initialState.whitePos, OUT);
+    Arrays.fill(initialState.blackPos, OUT);
+
+    // Set the starting player
+    if (player == WHITE) {
+        initialState.currentPlayer = WHITE;
+    } else {
+        initialState.currentPlayer = BLACK;
+    }
+
+    // Place pieces alternately on squares 0..13
+    int whiteIndex = 0;
+    int blackIndex = 0;
+
+    for (int cell = 0; cell < 14; cell++) {
+
+        if (cell % 2 == 0) {
+            // Even cells -> WHITE piece
+            initialState.board[cell] = WHITE;
+            initialState.whitePos[whiteIndex] = cell;
+            whiteIndex++;
         } else {
-            initialState.currentPlayer = BLACK;
+            // Odd cells -> BLACK piece
+            initialState.board[cell] = BLACK;
+            initialState.blackPos[blackIndex] = cell;
+            blackIndex++;
         }
-        return initialState;
+    }
+
+
+    return initialState;
     }
 
     /**
@@ -60,8 +92,8 @@ public class GameState {
      * TODO(Owner: George)
      */
     public static boolean isTerminal(GameState state) {
-        // implement this
-        return false;
+         // If either player has all 7 pieces OUT, the game is finished
+    return countPiecesOut(state, WHITE) == 7 || countPiecesOut(state, BLACK) == 7;
     }
 
     /**
@@ -69,8 +101,15 @@ public class GameState {
      * TODO(Owner: George)
      */
     public static int getWinner(GameState state) {
-         // implement this
-        return 0;
+          if (countPiecesOut(state, WHITE) == 7) {
+        return WHITE;
+    }
+
+    if (countPiecesOut(state, BLACK) == 7) {
+        return BLACK;
+    }
+
+    return 0;
     }
 
     /**
@@ -78,7 +117,24 @@ public class GameState {
      * TODO(Owner: George)
      */
     public static int countPiecesOut(GameState state, int player) {
-         // implement this
-        return 0;
+           int[] positions;
+
+    // Select which positions array to check
+    if (player == WHITE) {
+        positions = state.whitePos;
+    } else {
+        positions = state.blackPos;
+    }
+
+    int count = 0;
+
+    // Count pieces that are OUT
+    for (int i = 0; i < positions.length; i++) {
+        if (positions[i] == OUT) {
+            count++;
+        }
+    }
+
+    return count;
     }
 }
