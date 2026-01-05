@@ -1,7 +1,7 @@
 package com.example;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -33,9 +33,9 @@ public class StickRoller {
      * Returns a probability table for all outcomes (1..5).
      * TODO(Owner: Aya + Ghalia)
      */
-    public static Map<Integer, Double> getAllProbabilities() {
+    public static List<Double> getAllProbabilities() {
         // implement this
-        return new HashMap<>();
+        return Arrays.asList(0.0, 0.0, 0.0, 0.0, 0.0);
     }
 }
 
