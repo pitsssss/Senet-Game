@@ -67,7 +67,7 @@ public class GameState {
     }
 
     /**
-     * Returns a deep copy of the given state (needed for AI tree expansion).
+     * Returns a deep copy of the given state (needed for Bot tree expansion).
      * TODO(Owner: George)
      */
     public static GameState copyState(GameState state) {

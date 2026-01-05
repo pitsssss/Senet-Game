@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Controls the game loop: user input, AI turn, and board printing.
+ * Controls the game loop: user input, Bot turn, and board printing.
  */
 public class GameController {
 
@@ -25,7 +25,7 @@ public class GameController {
     }
 
     /**
-     * Handles one AI turn: roll, choose best piece, apply move, print AI stats.
+     * Handles one Bot turn: roll, choose best piece, apply move, print Bot stats.
      * TODO(Owner:  Amer)
      */
     public static void botTurn(GameState state, int roll, int depth, boolean debug) {
@@ -58,7 +58,7 @@ public class GameController {
     }
 
     /**
-     * Prints required AI information: nodes visited and best heuristic value.
+     * Prints required Bot information: nodes visited and best heuristic value.
      * TODO(Owner: Amer)
      */
     public static void printBotDebugInfo(boolean debug) {

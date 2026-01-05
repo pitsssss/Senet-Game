@@ -45,7 +45,7 @@ public class SenetRules {
     }
 
     /**
-     * Returns a list of all piece indexes that can move (for UI and AI).
+     * Returns a list of all piece indexes that can move (for UI and Bot).
      * TODO(Owner: Aya + Ghalia)
      */
     public static List<Integer> getMovablePieces(GameState state, int player, int roll) {

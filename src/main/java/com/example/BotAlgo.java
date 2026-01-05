@@ -24,7 +24,7 @@ public class BotAlgo {
         // Store the roll value for this decision
         currentRoll = roll;
 
-        // Get all possible pieces that can move for AI with this roll
+        // Get all possible pieces that can move for Bot with this roll
         List<Integer> movablePieces = SenetRules.getMovablePieces(state, bot, roll);
 
         if (movablePieces == null || movablePieces.isEmpty()) {
@@ -46,7 +46,7 @@ public class BotAlgo {
             // After the move, the next node is CHANCE (next roll is random)
             double value = expectiminimax(nextState, depth - 1, "CHANCE", bot, enableDebugging);
 
-            // Keep the best move for MAX player (AI)
+            // Keep the best move for MAX player (Bot)
             if (value > bestValue) {
                 bestValue = value;
                 bestPieceIndex = pieceIndex;
@@ -176,7 +176,7 @@ public class BotAlgo {
      * Higher = better for Bot player.
      * TODO(Owner: Peter)
      */
-    public static double evaluate(GameState state, int aiPlayer) {
+    public static double evaluate(GameState state, int bot) {
         // implement this
         return 0.0;
     }
