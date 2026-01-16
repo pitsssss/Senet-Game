@@ -9,12 +9,12 @@ import java.util.List;
 public class SenetRules {
 
     // Special square IDs
-    public static final int REBIRTH = 15;
-    public static final int HAPPINESS = 26;
-    public static final int WATER = 27;
-    public static final int THREE_TRUTHS = 28;
-    public static final int RE_ATOUM = 29;
-    public static final int HORUS = 30;
+    public static final int REBIRTH = 14;
+    public static final int HAPPINESS = 25;
+    public static final int WATER = 26;
+    public static final int THREE_TRUTHS = 27;
+    public static final int RE_ATOUM = 28;
+    public static final int HORUS = 29;
 
     /**
      * Returns true if the given piece can move with the given roll.
@@ -53,9 +53,9 @@ public class SenetRules {
         int target = from + roll;
         if (target > HAPPINESS && from < HAPPINESS)
             return -1;
-        if(target>30)
+        if(target>=30)
         {
-            if (target==31||from==HORUS)
+            if (target==30||from==HORUS)
                 target = GameState.OUT;
             else
                 return -1;
@@ -125,8 +125,8 @@ public class SenetRules {
         int targetPiece = state.board[target];
         if (targetPiece == player)
             return state;
-        if (target >30) {
-            if (target>31&&from!=HORUS)
+        if (target >=30) {
+            if (target>30&&from!=HORUS)
                 return state;
             positions[pieceIndex] = GameState.OUT;
             state.board[from] = GameState.EMPTY;
@@ -172,7 +172,7 @@ public class SenetRules {
         else
             positions=state.blackPos;
         int pos = positions[pieceIndex];
-        for(int i=27;i<=30;i++) {
+        for(int i=26;i<30;i++) {
             if (state.board[i]==player){
                 positions[pieceIndex] = findFirstEmptyBefore(state, REBIRTH);
                 state.board[pos] = GameState.EMPTY;
@@ -186,7 +186,7 @@ public class SenetRules {
      * TODO(Owner: Aya )
      */
     private static int findFirstEmptyBefore(GameState state, int limit) {
-        for (int i = limit - 1; i >= 0; i--) {
+        for (int i = limit; i >0; i--) {
             if (state.board[i] == GameState.EMPTY)
                 return i;
         }
