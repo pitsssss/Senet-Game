@@ -84,6 +84,11 @@ public class BotAlgo {
 
             // Get probability table (1..5)
             List<Double> probs = StickRoller.getAllProbabilities();
+            if (enableDebugging) {
+                System.out.println("--- CHANCE NODE ---");
+                System.out.println("Probs List Size: " + probs.size());
+//                System.out.println("Probs Content: " + probs);
+            }
 
             // For each possible roll outcome
             for (int outcome = 0; outcome < 5; outcome++) {
@@ -177,14 +182,55 @@ public class BotAlgo {
      * TODO(Owner: Peter)
      */
     public static double evaluate(GameState state, int bot) {
-        // implement this
-        return 0.0;
+        int opponent = (bot == GameState.WHITE) ? GameState.BLACK : GameState.WHITE;
+
+        // الحساب هو الفرق بين قوة البوت وقوة الخصم
+        return evaluateScoreForPlayer(state, bot) - (evaluateScoreForPlayer(state, opponent) * 1.2);
+
+    }
+
+    private static double evaluateScoreForPlayer(GameState state, int player) {
+        double score = 0;
+        int[] myPos = (player == GameState.WHITE) ? state.whitePos : state.blackPos;
+        int[] oppPos = (player == GameState.WHITE) ? state.blackPos : state.whitePos;
+
+        for (int pos : myPos) {
+            if (pos == GameState.OUT) {
+                score += 1500;
+                continue;
+            }
+
+
+            score += pos * 10;
+
+
+            if (pos == SenetRules.HAPPINESS) score += 400;
+            if (pos == SenetRules.WATER) score -= 1000;
+            if (pos >= 27) score += 200;
+
+
+
+            if (isVulnerable(state, pos, player, oppPos)) {
+                score -= 200;
+            }
+        }
+        return score;
     }
 
     /**
-     * Resets statistics before each Bot decision.
-     * TODO(Owner: George)
+     * تابع مساعد لمعرفة ما إذا كانت القطعة معرضة للخطر (يتبعها خصم)
      */
+    private static boolean isVulnerable(GameState state, int pos, int player, int[] opponentPos) {
+
+        for (int oPos : opponentPos) {
+            if (oPos != GameState.OUT && oPos < pos && (pos - oPos) <= 5) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static void resetStats() {
         nodesVisited = 0;
         lastBestValue = 0;
