@@ -165,17 +165,17 @@ public class GameController {
 
         char cellType = '.';
 
-        if (cellId == SenetRules.REBIRTH - 1)
+        if (cellId == SenetRules.REBIRTH )
             cellType = 'R';
-        else if (cellId == SenetRules.HAPPINESS - 1)
+        else if (cellId == SenetRules.HAPPINESS )
             cellType = 'H';
-        else if (cellId == SenetRules.WATER - 1)
+        else if (cellId == SenetRules.WATER )
             cellType = 'W';
-        else if (cellId == SenetRules.THREE_TRUTHS - 1)
+        else if (cellId == SenetRules.THREE_TRUTHS )
             cellType = 'T';
-        else if (cellId == SenetRules.RE_ATOUM - 1)
+        else if (cellId == SenetRules.RE_ATOUM )
             cellType = 'A';
-        else if (cellId == SenetRules.HORUS - 1)
+        else if (cellId == SenetRules.HORUS )
             cellType = 'O';
     
         char content = '.';

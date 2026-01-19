@@ -172,6 +172,7 @@ public class SenetRules {
         else
             positions=state.blackPos;
         int from = positions[pieceIndex];
+        state.board[from] = GameState.EMPTY;
         int target = from + roll;
         if(target==WATER){
             positions[pieceIndex] = findFirstEmptyBefore(state, REBIRTH);
