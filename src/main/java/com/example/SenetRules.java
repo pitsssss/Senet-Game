@@ -20,83 +20,84 @@ public class SenetRules {
      * Returns true if the given piece can move with the given roll.
      * TODO(Owner: Aya )
      */
+    public static boolean canMove(GameState state, int player, int pieceIndex, int roll) {
+        int from;
+        if(player == GameState.WHITE)
+            from=state.whitePos[pieceIndex];
+        else
+            from=state.blackPos[pieceIndex];
+        if (from == GameState.OUT)
+            return false;
+        int target = from + roll;
+        if ((target > HAPPINESS && from < HAPPINESS)||(from==WATER)||(from>WATER&&target<30))
+            return false;
+        if(target>=30)
+        {
+            if (target==30||from==HORUS)
+                return true;
+            else
+                return false;
+        }
+       int targetPiece = state.board[target];
+       if (targetPiece == player)
+            return false;
+       return true;
+    }
 //    public static boolean canMove(GameState state, int player, int pieceIndex, int roll) {
-//        int from ;
-//        if(player == GameState.WHITE)
-//            from= state.whitePos[pieceIndex] ;
-//        else
-//            from=state.blackPos[pieceIndex];
-//        if (from == GameState.OUT)
-//            return false;
 //        int target = getTargetCell(state, player, pieceIndex, roll);
-//        if (target == -1)
-//            return false;
-//        int targetPiece = state.board[target];
-//        if (targetPiece == player)
-//            return false;
+//
+//        // إذا كانت الحركة غير قانونية (رمية زائدة أو قفز فوق 25)
+//        if (target == -1) return false;
+//
+//        // إذا كانت الحركة تؤدي للخروج، فهي دائماً ممكنة
+//        if (target == GameState.OUT) return true;
+//
+//        // إذا كان الهدف مشغولاً بقطعة من نفس اللون
+//        if (state.board[target] == player) return false;
+//
 //        return true;
 //    }
-    public static boolean canMove(GameState state, int player, int pieceIndex, int roll) {
-        int target = getTargetCell(state, player, pieceIndex, roll);
-
-        // إذا كانت الحركة غير قانونية (رمية زائدة أو قفز فوق 25)
-        if (target == -1) return false;
-
-        // إذا كانت الحركة تؤدي للخروج، فهي دائماً ممكنة
-        if (target == GameState.OUT) return true;
-
-        // إذا كان الهدف مشغولاً بقطعة من نفس اللون
-        if (state.board[target] == player) return false;
-
-        return true;
-    }
 
     /**
      * Returns the target cell if this piece moves (may apply pre-check calculations only).
      * Returns -1 if move is invalid.
      * TODO(Owner: Aya )
      */
-//    public static int getTargetCell(GameState state, int player, int pieceIndex, int roll) {
-//        int from;
-//        if(player == GameState.WHITE)
-//            from=state.whitePos[pieceIndex];
-//        else
-//            from=state.blackPos[pieceIndex];
-//        if (from == GameState.OUT)
-//            return -1;
-//        int target = from + roll;
-//        if (target > HAPPINESS && from < HAPPINESS)
-//            return -1;
-//        if(target>=30)
-//        {
-//            if (target==30||from==HORUS)
-//                target = GameState.OUT;
-//            else
-//                return -1;
-//        }
-//        return target;
-//    }
     public static int getTargetCell(GameState state, int player, int pieceIndex, int roll) {
-        int from = (player == GameState.WHITE) ? state.whitePos[pieceIndex] : state.blackPos[pieceIndex];
-
-        if (from == GameState.OUT) return -1;
-        if (from == HORUS) {
-            return GameState.OUT;
+        int from;
+        if(player == GameState.WHITE)
+            from=state.whitePos[pieceIndex];
+        else
+            from=state.blackPos[pieceIndex];
+        if (from == HORUS||from == THREE_TRUTHS || from == RE_ATOUM) {
+           return GameState.OUT;
         }
-
         int target = from + roll;
-        if (from < HAPPINESS && target > HAPPINESS) return -1;
-        if (target == WATER) return findFirstEmptyBefore(state, REBIRTH);
-
-        if (from == THREE_TRUTHS || from == RE_ATOUM) {
-            if (from + roll == 30) return GameState.OUT;
-            else return findFirstEmptyBefore(state, REBIRTH);
-        }
-
-        if (target >= 30) return (target == 30) ? GameState.OUT : -1;
-
+        if (target == WATER)
+            return findFirstEmptyBefore(state, REBIRTH);
         return target;
     }
+//    public static int getTargetCell(GameState state, int player, int pieceIndex, int roll) {
+//        int from = (player == GameState.WHITE) ? state.whitePos[pieceIndex] : state.blackPos[pieceIndex];
+//
+//        if (from == GameState.OUT) return -1;
+//        if (from == HORUS) {
+//            return GameState.OUT;
+//        }
+//
+//        int target = from + roll;
+//        if (from < HAPPINESS && target > HAPPINESS) return -1;
+//        if (target == WATER) return findFirstEmptyBefore(state, REBIRTH);
+//
+//        if (from == THREE_TRUTHS || from == RE_ATOUM) {
+//            if (from + roll == 30) return GameState.OUT;
+//            else return findFirstEmptyBefore(state, REBIRTH);
+//        }
+//
+//        if (target >= 30) return (target == 30) ? GameState.OUT : -1;
+//
+//        return target;
+//    }
 
 
 
@@ -129,32 +130,32 @@ public class SenetRules {
      * This should apply normalRules first, then specialRules.
      * TODO(Owner: Aya)
      */
-//    public static GameState rules(GameState state, int player, int pieceIndex, int roll) {
-//        state = normalRules(state, player, pieceIndex, roll);
-//        return state;
-//    }
-
     public static GameState rules(GameState state, int player, int pieceIndex, int roll) {
-        //  هون عم نحفظ مواقع القطع قبل التحريك للتحقق منها
-        int[] positions = (player == GameState.WHITE) ? state.whitePos : state.blackPos;
-
         state = normalRules(state, player, pieceIndex, roll);
-
-        for (int i = 0; i < 7; i++) {
-            if (i != pieceIndex && positions[i] == HORUS) {
-                int oldPos = positions[i];
-                int rebirthPos = findFirstEmptyBefore(state, REBIRTH);
-
-                state.board[oldPos] = GameState.EMPTY;
-                positions[i] = rebirthPos;
-                state.board[rebirthPos] = player;
-
-                // ملاحظة: حطيت العقوبة داخل rules لضمان تنفيذها بعد أي حركة اخرى
-            }
-        }
-
         return state;
     }
+
+//    public static GameState rules(GameState state, int player, int pieceIndex, int roll) {
+//        //  هون عم نحفظ مواقع القطع قبل التحريك للتحقق منها
+//        int[] positions = (player == GameState.WHITE) ? state.whitePos : state.blackPos;
+//
+//        state = normalRules(state, player, pieceIndex, roll);
+//
+//        for (int i = 0; i < 7; i++) {
+//            if (i != pieceIndex && positions[i] == HORUS) {
+//                int oldPos = positions[i];
+//                int rebirthPos = findFirstEmptyBefore(state, REBIRTH);
+//
+//                state.board[oldPos] = GameState.EMPTY;
+//                positions[i] = rebirthPos;
+//                state.board[rebirthPos] = player;
+//
+//                // ملاحظة: حطيت العقوبة داخل rules لضمان تنفيذها بعد أي حركة اخرى
+//            }
+//        }
+//
+//        return state;
+//    }
 
     /**
      * Applies only normal movement rules:
@@ -163,46 +164,116 @@ public class SenetRules {
      * - exit cases
      * TODO(Owner: Aya )
      */
+    public static GameState normalRules(GameState state, int player, int pieceIndex, int roll) {
+
+        int[] positions ;
+        if (player == GameState.WHITE)
+            positions=state.whitePos;
+        else
+            positions=state.blackPos;
+        int from = positions[pieceIndex];
+        int target = from + roll;
+        if(target==WATER){
+            positions[pieceIndex] = findFirstEmptyBefore(state, REBIRTH);
+            state.board[from] = GameState.EMPTY;
+            state.board[positions[pieceIndex]] = player;
+            return state;
+        }
+        if (target >= 30) {
+            positions[pieceIndex] = GameState.OUT;
+            state.board[from] = GameState.EMPTY;
+            return state;
+        }
+        int enemy,targetPiece = state.board[target];
+        if(player == GameState.WHITE)
+            enemy= GameState.BLACK;
+        else
+            enemy=GameState.WHITE;
+        if (targetPiece == enemy) {
+            int[] enemyPos;
+            if(enemy == GameState.WHITE)
+                enemyPos=state.whitePos;
+            else
+                enemyPos=state.blackPos;
+            for (int i = 0; i < 7; i++) {
+                if (enemyPos[i] == target) {
+                    enemyPos[i] = from;
+                    break;
+                }
+            }
+            state.board[from] = enemy;
+        }
+        state.board[target] = player;
+        positions[pieceIndex] = target;
+        if(target<=HAPPINESS){
+            state=specialRules(state,player);
+        }
+        return state;
+    }
+
+    /**
+     * Applies only special squares rules after movement:
+     * - rebirth, water, happiness, etc.
+     * TODO(Owner: Aya )
+     */
+    public static GameState specialRules(GameState state, int player) {
+        int[] positions ;
+        if(player == GameState.WHITE)
+            positions=state.whitePos;
+        else
+            positions=state.blackPos;
+        for (int i = 0; i < 7; i++) {
+            if (positions[i]>HAPPINESS && positions[i] < 30) {
+                int pos = positions[i];
+                int rebirthPos = findFirstEmptyBefore(state, REBIRTH);
+                state.board[pos] = GameState.EMPTY;
+                positions[i] = rebirthPos;
+                state.board[rebirthPos] = player;
+            }
+        }
+        return state;
+    }
+
+
+
+
+
 //    public static GameState normalRules(GameState state, int player, int pieceIndex, int roll) {
-//        int[] positions ;
-//        if (player == GameState.WHITE)
-//            positions=state.whitePos;
-//        else
-//            positions=state.blackPos;
+//        int[] positions = (player == GameState.WHITE) ? state.whitePos : state.blackPos;
 //        int from = positions[pieceIndex];
 //        int target = from + roll;
-//        if ((from < HAPPINESS && target > HAPPINESS) || ( target<30&&target>26&&from>=26))
-//            return state;
-//        if(target==WATER){
-//            positions[pieceIndex] = findFirstEmptyBefore(state, REBIRTH);
-//            state.board[from] = GameState.EMPTY;
-//            state.board[positions[pieceIndex]] = player;
-//            return state;
+//
+//        if (from < HAPPINESS && target > HAPPINESS) return state;
+//
+//        if (from >= 27 && from <= 29) {
+//            if (from + roll == 30) {
+//                positions[pieceIndex] = GameState.OUT;
+//                state.board[from] = GameState.EMPTY;
+//                return state;
+//            } else {
+//                return applyPenalty(state, player, pieceIndex, from);
+//            }
 //        }
+//
+//        if (target == WATER) {
+//            return applyPenalty(state, player, pieceIndex, from);
+//        }
+//
 //        if (target >= 30) {
-//            if (target == 30 || from == HORUS ) {
+//            if (target == 30 || from == HORUS) {
 //                positions[pieceIndex] = GameState.OUT;
 //                state.board[from] = GameState.EMPTY;
 //                return state;
 //            }
 //            return state;
 //        }
-//            int targetPiece = state.board[target];
-//            if (targetPiece == player )
-//                return state;
 //
+//        int targetPiece = state.board[target];
+//        if (targetPiece == player) return state;
 //
-//        int enemy ;
-//        if(player == GameState.WHITE)
-//            enemy= GameState.BLACK;
-//        else
-//            enemy=GameState.WHITE;
-//        if (state.board[target] == enemy) {
-//            int[] enemyPos;
-//            if(enemy == GameState.WHITE)
-//                enemyPos=state.whitePos;
-//            else
-//                enemyPos=state.blackPos;
+//        int enemy = (player == GameState.WHITE) ? GameState.BLACK : GameState.WHITE;
+//        if (targetPiece == enemy) {
+//            int[] enemyPos = (enemy == GameState.WHITE) ? state.whitePos : state.blackPos;
 //            for (int i = 0; i < 7; i++) {
 //                if (enemyPos[i] == target) {
 //                    enemyPos[i] = from;
@@ -210,104 +281,25 @@ public class SenetRules {
 //                }
 //            }
 //        }
+//
 //        state.board[from] = GameState.EMPTY;
 //        state.board[target] = player;
 //        positions[pieceIndex] = target;
 //
-//        if(target<=HAPPINESS){
-//            state=specialRules(state,player,pieceIndex,roll);
-//        }
 //        return state;
 //    }
-//
-//    /**
-//     * Applies only special squares rules after movement:
-//     * - rebirth, water, happiness, etc.
-//     * TODO(Owner: Aya )
-//     */
-//    public static GameState specialRules(GameState state, int player, int pieceIndex, int roll) {
-//        int[] positions ;
-//        if(player == GameState.WHITE)
-//            positions=state.whitePos;
-//        else
-//            positions=state.blackPos;
-//        int pos = positions[pieceIndex];
-//        for(int i=26;i<30;i++) {
-//            if (state.board[i]==player){
-//                positions[pieceIndex] = findFirstEmptyBefore(state, REBIRTH);
-//                state.board[i] = GameState.EMPTY;
-//                state.board[positions[pieceIndex]] = player;
-//            }
-//        }
-//        return state;
-//    }
-
-
-
-
-
-    public static GameState normalRules(GameState state, int player, int pieceIndex, int roll) {
-        int[] positions = (player == GameState.WHITE) ? state.whitePos : state.blackPos;
-        int from = positions[pieceIndex];
-        int target = from + roll;
-
-        if (from < HAPPINESS && target > HAPPINESS) return state;
-
-        if (from >= 27 && from <= 29) {
-            if (from + roll == 30) {
-                positions[pieceIndex] = GameState.OUT;
-                state.board[from] = GameState.EMPTY;
-                return state;
-            } else {
-                return applyPenalty(state, player, pieceIndex, from);
-            }
-        }
-
-        if (target == WATER) {
-            return applyPenalty(state, player, pieceIndex, from);
-        }
-
-        if (target >= 30) {
-            if (target == 30 || from == HORUS) {
-                positions[pieceIndex] = GameState.OUT;
-                state.board[from] = GameState.EMPTY;
-                return state;
-            }
-            return state;
-        }
-
-        int targetPiece = state.board[target];
-        if (targetPiece == player) return state;
-
-        int enemy = (player == GameState.WHITE) ? GameState.BLACK : GameState.WHITE;
-        if (targetPiece == enemy) {
-            int[] enemyPos = (enemy == GameState.WHITE) ? state.whitePos : state.blackPos;
-            for (int i = 0; i < 7; i++) {
-                if (enemyPos[i] == target) {
-                    enemyPos[i] = from;
-                    break;
-                }
-            }
-        }
-
-        state.board[from] = GameState.EMPTY;
-        state.board[target] = player;
-        positions[pieceIndex] = target;
-
-        return state;
-    }
 
     /**
      * تابع مساعد لتطبيق عقوبة التراجع للمربع 14 أو أول مربع فارغ قبله
      */
-    private static GameState applyPenalty(GameState state, int player, int pieceIndex, int from) {
-        int[] positions = (player == GameState.WHITE) ? state.whitePos : state.blackPos;
-        int rebirthPos = findFirstEmptyBefore(state, REBIRTH);
-        state.board[from] = GameState.EMPTY;
-        positions[pieceIndex] = rebirthPos;
-        state.board[rebirthPos] = player;
-        return state;
-    }
+//    private static GameState applyPenalty(GameState state, int player, int pieceIndex, int from) {
+//        int[] positions = (player == GameState.WHITE) ? state.whitePos : state.blackPos;
+//        int rebirthPos = findFirstEmptyBefore(state, REBIRTH);
+//        state.board[from] = GameState.EMPTY;
+//        positions[pieceIndex] = rebirthPos;
+//        state.board[rebirthPos] = player;
+//        return state;
+//    }
     /**
      * Find first empty cell before REBIRTH
      * TODO(Owner: Aya )
