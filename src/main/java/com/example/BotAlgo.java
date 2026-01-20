@@ -183,7 +183,7 @@ public class BotAlgo {
      */
     public static double evaluate(GameState state, int bot) {
         int opponent = (bot == GameState.WHITE) ? GameState.BLACK : GameState.WHITE;
-        return evaluateScoreForPlayer(state, bot) - (evaluateScoreForPlayer(state, opponent) * 1.2);
+        return evaluateScoreForPlayer(state, bot) - evaluateScoreForPlayer(state, opponent);
     }
 
     private static double evaluateScoreForPlayer(GameState state, int player) {
@@ -192,65 +192,45 @@ public class BotAlgo {
         int[] oppPos = (player == GameState.WHITE) ? state.blackPos : state.whitePos;
 
         int piecesOut = GameState.countPiecesOut(state, player);
-        boolean isEndGame = (piecesOut >= 5);
-        double sabotageWeight = isEndGame ? 0.2 : 1.0;
 
-        //pieces Out
-        for (int pos : myPos) {
+        for (int i = 0; i < myPos.length; i++) {
+            int pos = myPos[i];
+
             if (pos == GameState.OUT) {
-                score += (isEndGame ? 3500 : 1500);
+                score += 5000;
                 continue;
             }
 
-            //position score
-            score += pos * 10;
+            score += pos * 20;
+            if (pos > 15) score += (pos - 15) * 30;
 
-            //special squares
-            if (pos == SenetRules.HAPPINESS) score += 400;
-            if (pos == SenetRules.WATER) score -= 1500;
+            if (pos == 25) score += 800;
+            if (pos == 26) score -= 2500;
+            if (pos == 27) score += 1200;
+            if (pos == 28) score += 1800;
+            if (pos == 29) score += 3000;
 
-            if (pos == 27) {
-                score -= 600;
-            } else if (pos == 28) {
-                score += 200;
-            } else if (pos == 29) {
-                score += 1000;
-            }
-
-            //fear from water square
-            if (pos < 26 && (26 - pos) <= 5) {
-                double probToDrown = StickRoller.getProbability(26 - pos);
-                score -= (probToDrown * (isEndGame ? 2500 : 1500));
-            }
-
-            //Vulnerability
-            score -= getVulnerabilityScore(pos, oppPos);
-        }
-
-        //sabotage
-        for (int oPos : oppPos) {
-            if (oPos != GameState.OUT) {
-                for (int myP : myPos) {
-                    if (myP != GameState.OUT && myP > oPos && (myP - oPos) <= 2) {
-                        score += (60 * sabotageWeight);
-                    }
+            for (int oPos : oppPos) {
+                if (oPos != GameState.OUT && oPos > pos && (oPos - pos) <= 5) {
+                    double prob = StickRoller.getProbability(oPos - pos);
+                    score += (prob * 600);
                 }
             }
+
+
+            score -= calculateRisk(pos, oppPos);
         }
         return score;
     }
 
-    /**
-     * التابع المحسن لحساب الخطر بناءً على الاحتمالات الإحصائية
-     */
-    private static double getVulnerabilityScore(int pos, int[] opponentPos) {
+    private static double calculateRisk(int pos, int[] opponentPos) {
         double riskScore = 0;
         for (int oPos : opponentPos) {
             if (oPos != GameState.OUT && oPos < pos) {
                 int dist = pos - oPos;
                 if (dist >= 1 && dist <= 5) {
                     double probability = StickRoller.getProbability(dist);
-                    riskScore += (probability * 800);
+                    riskScore += (probability * 150);
                 }
             }
         }
