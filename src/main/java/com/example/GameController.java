@@ -3,7 +3,6 @@ package com.example;
 import java.util.List;
 import java.util.Scanner;
 
-
 public class GameController {
 
     /**
@@ -15,14 +14,12 @@ public class GameController {
         Scanner in = new Scanner(System.in);
 
         System.out.println("What Color You Want?\n White:1\nBlack:2");
-        int color = in.nextInt() == 1 ? GameState.WHITE : GameState.BLACK;
-        String humanColorText = (color == GameState.WHITE ? "WHITE" : "BLACK");
-        String botColorText = (color == GameState.WHITE ? "BLACK" : "WHITE");
-        System.out.println("Do You Want To Start?");
+        int human = in.nextInt() == 1 ? GameState.WHITE : GameState.BLACK;
+        int bot = human == GameState.WHITE ? GameState.BLACK : GameState.WHITE;
+        String humanColorText = (human == GameState.WHITE ? "WHITE" : "BLACK");
+        String botColorText = (human == GameState.WHITE ? "BLACK" : "WHITE");
+        System.out.println("Do You Want To Start?\nYes : true\nNo: false");
         boolean isHumanStart = in.nextBoolean();
-
-        int human = color;
-        int bot = (color == GameState.WHITE ? GameState.BLACK : GameState.WHITE);
 
         GameState state = GameState.initialState(isHumanStart ? human : bot);
 
@@ -33,6 +30,12 @@ public class GameController {
         while (!GameState.isTerminal(state)) {
 
             printBoard(state);
+
+            System.out.println("Human Pieces Out Count : "
+                    + GameState.countPiecesOut(state, human));
+
+            System.out.println("BOT Pieces Out Count : "
+                    + GameState.countPiecesOut(state, bot));
 
             int roll = StickRoller.roll();
             System.out.println("Player " +
@@ -101,10 +104,8 @@ public class GameController {
             state.blackPos = nextState.blackPos;
         }
 
-        System.out.println("Human Pieces Out Count : \n" + GameState.countPiecesOut(nextState, player));
-
         GameState.switchTurn(state);
-        
+
     }
 
     /**
@@ -136,8 +137,6 @@ public class GameController {
         System.out.println("Bot moved piece: " + bestPiece);
 
         printBotDebugInfo(debug);
-
-        System.out.println("Bot Pieces Out Count : \n" + GameState.countPiecesOut(nextState, botPlayer));
 
         GameState.switchTurn(state);
     }
@@ -176,17 +175,17 @@ public class GameController {
 
         char cellType = '.';
 
-        if (cellId == SenetRules.REBIRTH )
+        if (cellId == SenetRules.REBIRTH)
             cellType = 'R';
-        else if (cellId == SenetRules.HAPPINESS )
+        else if (cellId == SenetRules.HAPPINESS)
             cellType = 'H';
-        else if (cellId == SenetRules.WATER )
+        else if (cellId == SenetRules.WATER)
             cellType = 'W';
-        else if (cellId == SenetRules.THREE_TRUTHS )
+        else if (cellId == SenetRules.THREE_TRUTHS)
             cellType = 'T';
-        else if (cellId == SenetRules.RE_ATOUM )
+        else if (cellId == SenetRules.RE_ATOUM)
             cellType = 'A';
-        else if (cellId == SenetRules.HORUS )
+        else if (cellId == SenetRules.HORUS)
             cellType = 'O';
 
         char content = '.';
