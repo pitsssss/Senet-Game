@@ -4,9 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-/**
- * Handles stick rolling and provides outcome probabilities.
- */
+
 public class StickRoller {
 
     private static final Random random = new Random();

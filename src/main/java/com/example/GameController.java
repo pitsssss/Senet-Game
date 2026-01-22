@@ -3,9 +3,7 @@ package com.example;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * Controls the game loop: user input, Bot turn, and board printing.
- */
+
 public class GameController {
 
     /**
@@ -96,6 +94,7 @@ public class GameController {
         }
 
         GameState.switchTurn(state);
+        
     }
 
     /**
@@ -158,7 +157,7 @@ public class GameController {
     }
 
     /**
-     * Formats a single cell for printing (e.g., ".R", "W ", "BH").
+     * Formats a single cell for printing.
      * TODO(Owner: Amer)
      */
     public static String formatCell(GameState state, int cellId) {

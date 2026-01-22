@@ -2,9 +2,7 @@ package com.example;
 
 import java.util.Scanner;
 
-/**
- * Program entry point.
- */
+
 public class Main {
 
     /**
@@ -22,5 +20,7 @@ public class Main {
         boolean debug = sc.nextBoolean();
 
         GameController.startGame(depth, debug);
+
+        sc.close();
     }
 }
