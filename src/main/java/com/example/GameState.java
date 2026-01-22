@@ -2,9 +2,6 @@ package com.example;
 
 import java.util.Arrays;
 
-/**
- * Holds the full game state: board, piece positions, and current player.
- */
 public class GameState {
 
     public static final int EMPTY = 0;
@@ -12,22 +9,22 @@ public class GameState {
     public static final int BLACK = 2;
     public static final int OUT = -1;
 
-    public int[] board;      // size 30, use indices 0..29
-    public int[] whitePos;   // size 7, value is cellId or OUT
-    public int[] blackPos;   // size 7, value is cellId or OUT
+    public int[] board;      
+    public int[] whitePos;   
+    public int[] blackPos;   
     public int currentPlayer;
 
     /**
-     * Builds and returns the initial state (start configuration).
+     * Builds and returns the initial state.
      * TODO(Owner: George)
      */
     public static GameState initialState(int player) {
         GameState initialState = new GameState();
 
-    // board[0..29] => need size 30
+   
     initialState.board = new int[30];
 
-    // Each player has 7 pieces
+   
     initialState.whitePos = new int[7];
     initialState.blackPos = new int[7];
 
@@ -36,14 +33,14 @@ public class GameState {
     Arrays.fill(initialState.whitePos, OUT);
     Arrays.fill(initialState.blackPos, OUT);
 
-    // Set the starting player
+    
     if (player == WHITE) {
         initialState.currentPlayer = WHITE;
     } else {
         initialState.currentPlayer = BLACK;
     }
 
-    // Place pieces alternately on squares 0..13
+    
     int whiteIndex = 0;
     int blackIndex = 0;
 
@@ -92,7 +89,6 @@ public class GameState {
      * TODO(Owner: George)
      */
     public static boolean isTerminal(GameState state) {
-         // If either player has all 7 pieces OUT, the game is finished
     return countPiecesOut(state, WHITE) == 7 || countPiecesOut(state, BLACK) == 7;
     }
 
@@ -117,18 +113,16 @@ public class GameState {
      * TODO(Owner: George)
      */
     public static int countPiecesOut(GameState state, int player) {
-           int[] positions;
+        int[] positions;
+        if (player == WHITE) {
+            positions = state.whitePos;
+            } else {
+                    positions = state.blackPos;
+                    }
 
-    // Select which positions array to check
-    if (player == WHITE) {
-        positions = state.whitePos;
-    } else {
-        positions = state.blackPos;
-    }
+        int count = 0;
 
-    int count = 0;
-
-    // Count pieces that are OUT
+    
     for (int i = 0; i < positions.length; i++) {
         if (positions[i] == OUT) {
             count++;

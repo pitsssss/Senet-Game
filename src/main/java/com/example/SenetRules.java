@@ -3,38 +3,43 @@ package com.example;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Contains Senet rules: checking possible moves and applying a move.
- */
+
 public class SenetRules {
 
     // Special square IDs
-    public static final int REBIRTH = 15;
-    public static final int HAPPINESS = 26;
-    public static final int WATER = 27;
-    public static final int THREE_TRUTHS = 28;
-    public static final int RE_ATOUM = 29;
-    public static final int HORUS = 30;
+    public static final int REBIRTH = 14;
+    public static final int HAPPINESS = 25;
+    public static final int WATER = 26;
+    public static final int THREE_TRUTHS = 27;
+    public static final int RE_ATOUM = 28;
+    public static final int HORUS = 29;
 
     /**
      * Returns true if the given piece can move with the given roll.
      * TODO(Owner: Aya )
      */
     public static boolean canMove(GameState state, int player, int pieceIndex, int roll) {
-        int from ;
+        int from;
         if(player == GameState.WHITE)
-            from= state.whitePos[pieceIndex] ;
+            from=state.whitePos[pieceIndex];
         else
             from=state.blackPos[pieceIndex];
         if (from == GameState.OUT)
             return false;
-        int target = getTargetCell(state, player, pieceIndex, roll);
-        if (target == -1)
+        int target = from + roll;
+        if ((target > HAPPINESS && from < HAPPINESS)||(from==WATER)||(from>WATER&&target<30))
             return false;
-        int targetPiece = state.board[target];
-        if (targetPiece == player)
+        if(target>=30)
+        {
+            if (target==30||from==HORUS)
+                return true;
+            else
+                return false;
+        }
+       int targetPiece = state.board[target];
+       if (targetPiece == player)
             return false;
-        return true;
+       return true;
     }
 
     /**
@@ -48,25 +53,17 @@ public class SenetRules {
             from=state.whitePos[pieceIndex];
         else
             from=state.blackPos[pieceIndex];
-        if (from == GameState.OUT)
-            return -1;
-        int target = from + roll;
-        if (target > HAPPINESS && from < HAPPINESS)
-            return -1;
-        if(target>30)
-        {
-            if (target==31||from==HORUS)
-                target = GameState.OUT;
-            else
-                return -1;
+        if (from == HORUS||from == THREE_TRUTHS || from == RE_ATOUM) {
+           return GameState.OUT;
         }
+        int target = from + roll;
+        if (target == WATER)
+            return findFirstEmptyBeforeREBIRTH(state, REBIRTH);
         return target;
     }
 
-
-
     /**
-     * Returns a list of all piece indexes that can move (for UI and Bot).
+     * Returns a list of all piece indexes that can move.
      * TODO(Owner: Aya )
      */
     public static List<Integer> getMovablePieces(GameState state, int player, int roll) {
@@ -90,48 +87,36 @@ public class SenetRules {
 
 
     /**
-     * Main wrapper rules function.
-     * This should apply normalRules first, then specialRules.
-     * TODO(Owner: Aya)
-     */
-    public static GameState rules(GameState state, int player, int pieceIndex, int roll) {
-        state = normalRules(state, player, pieceIndex, roll);
-        return state;
-    }
-
-    /**
-     * Applies only normal movement rules:
-     * - basic movement (from + roll)
-     * - collisions / swap
-     * - exit cases
+     * Applies basic movement rules.
      * TODO(Owner: Aya )
      */
-    public static GameState normalRules(GameState state, int player, int pieceIndex, int roll) {
+    public static GameState rules(GameState state, int player, int pieceIndex, int roll) {
+
         int[] positions ;
         if (player == GameState.WHITE)
             positions=state.whitePos;
         else
             positions=state.blackPos;
         int from = positions[pieceIndex];
+        state.board[from] = GameState.EMPTY;
         int target = from + roll;
-        if (from < HAPPINESS && target > HAPPINESS)
+        if(target==WATER){
+            positions[pieceIndex] = findFirstEmptyBeforeREBIRTH(state, REBIRTH);
+            state.board[from] = GameState.EMPTY;
+            state.board[positions[pieceIndex]] = player;
             return state;
-        int targetPiece = state.board[target];
-        if (targetPiece == player)
-            return state;
-        if (target >30) {
-            if (target>31&&from!=HORUS)
-                return state;
+        }
+        if (target >= 30) {
             positions[pieceIndex] = GameState.OUT;
             state.board[from] = GameState.EMPTY;
             return state;
         }
-        int enemy ;
+        int enemy,targetPiece = state.board[target];
         if(player == GameState.WHITE)
             enemy= GameState.BLACK;
         else
             enemy=GameState.WHITE;
-        if (state.board[target] == enemy) {
+        if (targetPiece == enemy) {
             int[] enemyPos;
             if(enemy == GameState.WHITE)
                 enemyPos=state.whitePos;
@@ -143,43 +128,45 @@ public class SenetRules {
                     break;
                 }
             }
+            state.board[from] = enemy;
         }
-        state.board[from] = GameState.EMPTY;
         state.board[target] = player;
         positions[pieceIndex] = target;
         if(target<=HAPPINESS){
-            state=specialRules(state,player,pieceIndex,roll);
+            state=specialRules(state,player);
         }
         return state;
     }
 
     /**
-     * Applies only special squares rules after movement:
-     * - rebirth, water, happiness, etc.
+     * Applies only special squares rules after movement.
      * TODO(Owner: Aya )
      */
-    public static GameState specialRules(GameState state, int player, int pieceIndex, int roll) {
+    public static GameState specialRules(GameState state, int player) {
         int[] positions ;
         if(player == GameState.WHITE)
             positions=state.whitePos;
         else
             positions=state.blackPos;
-        int pos = positions[pieceIndex];
-        for(int i=27;i<=30;i++) {
-            if (state.board[i]==player){
-                positions[pieceIndex] = findFirstEmptyBefore(state, REBIRTH);
+        for (int i = 0; i < 7; i++) {
+            if (positions[i]>HAPPINESS && positions[i] < 30) {
+                int pos = positions[i];
+                int rebirthPos = findFirstEmptyBeforeREBIRTH(state, REBIRTH);
                 state.board[pos] = GameState.EMPTY;
-                state.board[positions[pieceIndex]] = player;
+                positions[i] = rebirthPos;
+                state.board[rebirthPos] = player;
             }
         }
         return state;
     }
+
+
     /**
      * Find first empty cell before REBIRTH
      * TODO(Owner: Aya )
      */
-    private static int findFirstEmptyBefore(GameState state, int limit) {
-        for (int i = limit - 1; i >= 0; i--) {
+    private static int findFirstEmptyBeforeREBIRTH(GameState state, int limit) {
+        for (int i = limit; i >0; i--) {
             if (state.board[i] == GameState.EMPTY)
                 return i;
         }

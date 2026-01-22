@@ -3,9 +3,7 @@ package com.example;
 import java.util.List;
 import java.util.Scanner;
 
-/**
- * Controls the game loop: user input, Bot turn, and board printing.
- */
+
 public class GameController {
 
     /**
@@ -106,6 +104,7 @@ public class GameController {
         System.out.println("Human Pieces Out Count : \n" + GameState.countPiecesOut(nextState, player));
 
         GameState.switchTurn(state);
+        
     }
 
     /**
@@ -170,24 +169,24 @@ public class GameController {
     }
 
     /**
-     * Formats a single cell for printing (e.g., ".R", "W ", "BH").
+     * Formats a single cell for printing.
      * TODO(Owner: Amer)
      */
     public static String formatCell(GameState state, int cellId) {
 
         char cellType = '.';
 
-        if (cellId == SenetRules.REBIRTH - 1)
+        if (cellId == SenetRules.REBIRTH )
             cellType = 'R';
-        else if (cellId == SenetRules.HAPPINESS - 1)
+        else if (cellId == SenetRules.HAPPINESS )
             cellType = 'H';
-        else if (cellId == SenetRules.WATER - 1)
+        else if (cellId == SenetRules.WATER )
             cellType = 'W';
-        else if (cellId == SenetRules.THREE_TRUTHS - 1)
+        else if (cellId == SenetRules.THREE_TRUTHS )
             cellType = 'T';
-        else if (cellId == SenetRules.RE_ATOUM - 1)
+        else if (cellId == SenetRules.RE_ATOUM )
             cellType = 'A';
-        else if (cellId == SenetRules.HORUS - 1)
+        else if (cellId == SenetRules.HORUS )
             cellType = 'O';
 
         char content = '.';
