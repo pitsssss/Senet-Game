@@ -14,13 +14,22 @@ public class GameController {
      */
     public static void startGame(int depth, boolean debug) {
 
-        int human = GameState.WHITE;
-        int bot = GameState.BLACK;
+        Scanner in = new Scanner(System.in);
 
-        GameState state = GameState.initialState(human);
+        System.out.println("What Color You Want?\n White:1\nBlack:2");
+        int color = in.nextInt() == 1 ? GameState.WHITE : GameState.BLACK;
+        String humanColorText = (color == GameState.WHITE ? "WHITE" : "BLACK");
+        String botColorText = (color == GameState.WHITE ? "BLACK" : "WHITE");
+        System.out.println("Do You Want To Start?");
+        boolean isHumanStart = in.nextBoolean();
+
+        int human = color;
+        int bot = (color == GameState.WHITE ? GameState.BLACK : GameState.WHITE);
+
+        GameState state = GameState.initialState(isHumanStart ? human : bot);
 
         System.out.println("=== Senet Game Started ===");
-        System.out.println("Human = WHITE, Bot = BLACK");
+        System.out.println("Human = " + humanColorText + ", Bot = " + botColorText);
         System.out.println();
 
         while (!GameState.isTerminal(state)) {
@@ -34,8 +43,7 @@ public class GameController {
 
             if (state.currentPlayer == human) {
                 playerTurn(state, roll);
-            }
-            else {
+            } else {
                 botTurn(state, roll, depth, debug);
             }
 
@@ -95,6 +103,8 @@ public class GameController {
             state.blackPos = nextState.blackPos;
         }
 
+        System.out.println("Human Pieces Out Count : \n" + GameState.countPiecesOut(nextState, player));
+
         GameState.switchTurn(state);
     }
 
@@ -127,6 +137,8 @@ public class GameController {
         System.out.println("Bot moved piece: " + bestPiece);
 
         printBotDebugInfo(debug);
+
+        System.out.println("Bot Pieces Out Count : \n" + GameState.countPiecesOut(nextState, botPlayer));
 
         GameState.switchTurn(state);
     }
@@ -177,14 +189,14 @@ public class GameController {
             cellType = 'A';
         else if (cellId == SenetRules.HORUS - 1)
             cellType = 'O';
-    
+
         char content = '.';
-    
+
         if (state.board[cellId] == GameState.WHITE)
             content = 'W';
         else if (state.board[cellId] == GameState.BLACK)
             content = 'B';
-    
+
         return "[" + cellType + content + "]";
     }
 

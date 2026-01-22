@@ -116,12 +116,6 @@ public class SenetRules {
         int target = from + roll;
         if (from < HAPPINESS && target > HAPPINESS)
             return state;
-        if(target==WATER){
-            positions[pieceIndex] = findFirstEmptyBefore(state, REBIRTH);
-            state.board[from] = GameState.EMPTY;
-            state.board[positions[pieceIndex]] = player;
-            return state;
-        }
         int targetPiece = state.board[target];
         if (targetPiece == player)
             return state;
@@ -153,7 +147,6 @@ public class SenetRules {
         state.board[from] = GameState.EMPTY;
         state.board[target] = player;
         positions[pieceIndex] = target;
-
         if(target<=HAPPINESS){
             state=specialRules(state,player,pieceIndex,roll);
         }
