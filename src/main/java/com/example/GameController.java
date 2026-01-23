@@ -13,12 +13,12 @@ public class GameController {
 
         Scanner in = new Scanner(System.in);
 
-        System.out.println("What Color You Want?\n White:1\nBlack:2");
+        System.out.println("What Color You Want?\nWhite:1\nBlack:2");
         int human = in.nextInt() == 1 ? GameState.WHITE : GameState.BLACK;
         int bot = human == GameState.WHITE ? GameState.BLACK : GameState.WHITE;
         String humanColorText = (human == GameState.WHITE ? "WHITE" : "BLACK");
         String botColorText = (human == GameState.WHITE ? "BLACK" : "WHITE");
-        System.out.println("Do You Want To Start?\nYes : true\nNo: false");
+        System.out.println("Do You Want To Start?\nYes: true\nNo: false");
         boolean isHumanStart = in.nextBoolean();
 
         GameState state = GameState.initialState(isHumanStart ? human : bot);

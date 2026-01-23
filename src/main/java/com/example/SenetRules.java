@@ -57,6 +57,8 @@ public class SenetRules {
            return GameState.OUT;
         }
         int target = from + roll;
+        if(target == 30)
+            return GameState.OUT;
         if (target == WATER)
             return findFirstEmptyBeforeREBIRTH(state, REBIRTH);
         return target;
