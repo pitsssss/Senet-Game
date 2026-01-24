@@ -168,6 +168,11 @@ public class BotAlgo {
         double score = 0;
         int[] myPos = (player == GameState.WHITE) ? state.whitePos : state.blackPos;
         int[] oppPos = (player == GameState.WHITE) ? state.blackPos : state.whitePos;
+        int pieceOut = GameState.countPiecesOut(state,player);
+        double aggressiveMultiplier = 1.0;
+        if(pieceOut >= 5){
+            aggressiveMultiplier = 2.5;
+        }
         for (int i = 0; i < myPos.length; i++) {
             int pos = myPos[i];
 
@@ -177,18 +182,18 @@ public class BotAlgo {
             }
 
             score += pos * 20;
-            if (pos > 15) score += (pos - 15) * 30;
+            if (pos > 15) score += (pos - 15) * 30 * aggressiveMultiplier;
 
             if (pos == 25) score += 800;
             if (pos == 26) score -= 2500;
             if (pos == 27) score += 1200;
             if (pos == 28) score += 1800;
-            if (pos == 29) score += 3000;
+            if (pos == 29) score += 3000 * aggressiveMultiplier;
 
             for (int oPos : oppPos) {
                 if (oPos != GameState.OUT && oPos > pos && (oPos - pos) <= 5) {
                     double prob = StickRoller.getProbability(oPos - pos);
-                    score += (prob * 600);
+                    score += (prob * 600 * aggressiveMultiplier);
                 }
             }
 
